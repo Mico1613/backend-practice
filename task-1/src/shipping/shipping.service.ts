@@ -2,16 +2,15 @@ import { Injectable, UnprocessableEntityException } from "@nestjs/common";
 import { type calculateQuotesDto } from "./dto/calculateQuotesDto.js";
 import { COUNTRY_RATIOS, DELIVERY_RATIOS } from "./constants/index.js";
 import { ERROR_CODES } from "../shared/error-codes.js";
+import { isSupportedCountry } from "./shared/is-supported-country.js";
 
 @Injectable()
 export class ShippingService {
   calculateQuotes(body: calculateQuotesDto) {
     const countryCode = body.country.toUpperCase();
-    const isCountryCode = (code: string): code is keyof typeof COUNTRY_RATIOS =>
-      Object.hasOwn(COUNTRY_RATIOS, code);
-    if (!isCountryCode(countryCode)) {
+    if (!isSupportedCountry(countryCode)) {
       throw new UnprocessableEntityException({
-        message: "Shipping in unavailable",
+        message: "Shipping is unavailable",
         error: ERROR_CODES.UNSUPPORTED_COUNTRY,
       });
     }

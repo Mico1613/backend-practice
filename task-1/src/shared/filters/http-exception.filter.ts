@@ -6,8 +6,8 @@ import {
   Logger,
 } from "@nestjs/common";
 import { BaseExceptionFilter, type HttpAdapterHost } from "@nestjs/core";
-import { generateErrorBody } from "../error-format-generator.js";
 import { ERROR_CODES } from "../error-codes.js";
+import { log } from "node:console";
 
 @Catch()
 export class HttpExceptionFilter extends BaseExceptionFilter<unknown> {
@@ -30,6 +30,7 @@ export class HttpExceptionFilter extends BaseExceptionFilter<unknown> {
 
     const statusCode = httpException.getStatus();
     const payload = httpException.getResponse();
+    log(payload);
     const details = typeof payload === "string" ? { message: payload } : payload;
     const message =
       "message" in details &&
@@ -37,17 +38,17 @@ export class HttpExceptionFilter extends BaseExceptionFilter<unknown> {
         ? details.message
         : httpException.message;
     const code =
-      "error" in details && typeof details.error === "string" ? details.error : undefined;
-    const formattedCode =
-      code
-        ?.split(" ")
-        .map((word) => word.toUpperCase())
-        .join("_") ?? ERROR_CODES.UNKNOWN_ERROR;
+      "error" in details &&
+      typeof details.error === "string" &&
+      Object.hasOwn(ERROR_CODES, details.error)
+        ? details.error
+        : ERROR_CODES.UNKNOWN_ERROR;
 
     httpAdapter.reply(
       response,
       {
-        ...generateErrorBody({ details: message, code: formattedCode, statusCode }),
+        details: message,
+        code,
       },
       statusCode,
     );

@@ -1,12 +1,5 @@
-import {
-  Injectable,
-  CanActivate,
-  ExecutionContext,
-  UnauthorizedException,
-  HttpStatus,
-} from "@nestjs/common";
+import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { generateErrorBody } from "../error-format-generator.js";
 import { ERROR_CODES } from "../error-codes.js";
 
 @Injectable()
