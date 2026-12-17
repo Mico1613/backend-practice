@@ -1,6 +1,15 @@
-import { Controller, Post, Body, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  HttpCode,
+  HttpStatus,
+  UsePipes,
+  StandardSchemaValidationPipe,
+} from "@nestjs/common";
 import { ShippingService } from "./shipping.service.js";
-import { getQuotesSchema, type GetQuotesDto } from "./dto/getQuotesDto.js";
+import { calculateQuotesSchema, type calculateQuotesDto } from "./dto/calculateQuotesDto.js";
 import { KeyGuard } from "../shared/guards/api-key.guard.js";
 
 @Controller("v1/shipping")
@@ -9,7 +18,9 @@ export class ShippingController {
   constructor(private readonly shippingService: ShippingService) {}
 
   @Post("quotes")
-  getQuotes(@Body({ schema: getQuotesSchema }) body: GetQuotesDto) {
-    return this.shippingService.getQuotes(body);
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(StandardSchemaValidationPipe)
+  calculateQuotes(@Body({ schema: calculateQuotesSchema }) body: calculateQuotesDto) {
+    return this.shippingService.calculateQuotes(body);
   }
 }

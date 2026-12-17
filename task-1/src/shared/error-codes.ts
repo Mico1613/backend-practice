@@ -1,5 +1,5 @@
 export enum ERROR_CODES {
-  UNSUPPORTED_COUNTRY = "unsupported_country",
-  UNATHORIZED = "unathorized",
-  UNKNOWN_ERROR = "unknown_error",
+  UNSUPPORTED_COUNTRY = "UNSUPPORTED_COUNTRY",
+  UNAUTHORIZED = "UNAUTHORIZED",
+  UNKNOWN_ERROR = "UNKNOWN_ERROR",
 }
