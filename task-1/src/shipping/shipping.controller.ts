@@ -7,6 +7,7 @@ import {
   HttpStatus,
   UsePipes,
   StandardSchemaValidationPipe,
+  BadRequestException,
 } from "@nestjs/common";
 import { ShippingService } from "./shipping.service.js";
 import { calculateQuotesSchema, type calculateQuotesDto } from "./dto/calculateQuotesDto.js";
@@ -19,8 +20,8 @@ export class ShippingController {
 
   @Post("quotes")
   @HttpCode(HttpStatus.OK)
-  @UsePipes(StandardSchemaValidationPipe)
   calculateQuotes(@Body({ schema: calculateQuotesSchema }) body: calculateQuotesDto) {
+    throw new BadRequestException();
     return this.shippingService.calculateQuotes(body);
   }
 }

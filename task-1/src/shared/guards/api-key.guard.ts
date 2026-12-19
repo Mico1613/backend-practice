@@ -1,6 +1,7 @@
-import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from "@nestjs/common";
+import { Injectable, CanActivate, ExecutionContext, HttpStatus } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { ERROR_CODES } from "../error-codes.js";
+import { ERROR_CODES } from "../errors/error-codes.js";
+import { ApiException } from "../errors/api.exception.js";
 
 @Injectable()
 export class KeyGuard implements CanActivate {
@@ -11,9 +12,9 @@ export class KeyGuard implements CanActivate {
     if (req.headers["x-api-key"] === this.configService.getOrThrow("X_API_KEY")) {
       return true;
     }
-    throw new UnauthorizedException({
+    throw new ApiException(HttpStatus.UNAUTHORIZED, {
       message: "Invalid or missing API key",
-      error: ERROR_CODES.UNAUTHORIZED,
+      code: ERROR_CODES.UNAUTHORIZED,
     });
   }
 }

@@ -1,67 +1,55 @@
 import {
   type ArgumentsHost,
+  BadRequestException,
   Catch,
   HttpException,
   InternalServerErrorException,
   Logger,
 } from "@nestjs/common";
 import { BaseExceptionFilter, type HttpAdapterHost } from "@nestjs/core";
-import { ERROR_CODES } from "../error-codes.js";
-import { log } from "node:console";
+import { ERROR_CODES } from "../errors/error-codes.js";
+import { ApiException } from "../errors/api.exception.js";
 
 @Catch()
 export class HttpExceptionFilter extends BaseExceptionFilter<unknown> {
   private readonly logger = new Logger(HttpExceptionFilter.name);
 
   constructor(private readonly adapterHost: HttpAdapterHost) {
-    super();
+    super(adapterHost.httpAdapter);
   }
 
   override catch(exception: unknown, host: ArgumentsHost): void {
     const { httpAdapter } = this.adapterHost;
     const ctx = host.switchToHttp();
     const response = ctx.getResponse();
-    const httpException = this.toHttpException(exception);
 
     if (httpAdapter.isHeadersSent(response)) {
       httpAdapter.end(response);
       return;
     }
 
-    const statusCode = httpException.getStatus();
-    const payload = httpException.getResponse();
-    log(payload);
-    const details = typeof payload === "string" ? { message: payload } : payload;
-    const message =
-      "message" in details &&
-      (typeof details["message"] === "string" || Array.isArray(details["message"]))
-        ? details.message
-        : httpException.message;
-    const code =
-      "error" in details &&
-      typeof details.error === "string" &&
-      Object.hasOwn(ERROR_CODES, details.error)
-        ? details.error
-        : ERROR_CODES.UNKNOWN_ERROR;
+    if (exception instanceof ApiException) {
+      return super.catch(exception, host);
+    }
 
-    httpAdapter.reply(
-      response,
-      {
-        details: message,
-        code,
-      },
-      statusCode,
-    );
-  }
-
-  private toHttpException(exception: unknown): HttpException {
     if (exception instanceof HttpException) {
-      return exception;
+      const error = exception.getResponse();
+      return super.catch(
+        new BadRequestException({
+          code: ERROR_CODES.BAD_REQUEST,
+          message: typeof error === "object" && "message" in error ? error.message : "Bad request",
+        }),
+        host,
+      );
     }
-    if (this.isHttpError(exception)) {
-      return new HttpException(this.getHttpErrorMessage(exception), exception.statusCode);
-    }
+
     this.logger.error(exception);
-    return new InternalServerErrorException();
+    super.catch(
+      new InternalServerErrorException({
+        message: "Internal error",
+        code: ERROR_CODES.INTERNAL_ERROR,
+      }),
+      host,
+    );
   }
 }

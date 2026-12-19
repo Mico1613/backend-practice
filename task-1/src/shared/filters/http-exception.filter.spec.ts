@@ -8,7 +8,7 @@ import {
 import { HttpAdapterHost } from "@nestjs/core";
 import { NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
-import { ERROR_CODES } from "../error-codes.js";
+import { ERROR_CODES } from "../errors/error-codes.js";
 import { HttpExceptionFilter } from "./http-exception.filter.js";
 
 @Controller()
